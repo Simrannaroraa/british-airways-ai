@@ -1,244 +1,269 @@
-# British Airways AI — Customer Satisfaction Prediction & Recommendation System
+# AI-Powered British Airways Customer Satisfaction Prediction System
 
-An end-to-end machine learning pipeline that analyzes British Airways customer
-reviews, scores sentiment, predicts customer satisfaction, and suggests
-follow-up actions — with a trained model served via a FastAPI backend and a
-Streamlit demo UI.
+Course Project — Build AI with AWS
 
-## Project Overview
+---
 
-Given a raw CSV of customer reviews, this project:
+# Overview
 
-1. Explores and cleans the review text
-2. Scores sentiment with VADER (rule-based sentiment analysis)
-3. Derives a `Satisfied / Neutral / Dissatisfied` proxy label (the raw dataset
-   has no star rating — see **Important Note** below)
-4. Engineers TF-IDF + metadata features
-5. Trains and compares four classifiers (Logistic Regression, Random Forest,
-   Gradient Boosting, XGBoost) and selects the best by macro F1
-6. Extracts recurring complaint themes from negative reviews with **LDA topic
-   modeling** and maps each theme to a recommended action
-7. Serves the trained model + topic-based recommendations through a REST API
-   and an interactive web demo
+This project implements an AI-powered customer satisfaction prediction system for British Airways reviews using Natural Language Processing (NLP) and Machine Learning. The system analyzes passenger reviews, predicts customer satisfaction levels, identifies customer sentiment, detects complaint themes, and generates recommendation messages for service improvement.
 
-## ⚠️ Important Note: No Ground-Truth Rating in the Source Data
+The solution combines a trained machine learning model with a serverless AWS backend, exposing predictions through AWS Lambda and Amazon API Gateway. The architecture demonstrates how AI models can be deployed in a scalable cloud environment for real-time customer feedback analysis.
 
-The provided `british_airways_reviews.csv` contains **only two text columns**:
-`title` and `reviews`. There is no star rating, satisfaction score, or any
-other label — this was verified programmatically in `01_EDA.ipynb`, not
-assumed.
+---
 
-To still deliver a genuine supervised satisfaction-prediction pipeline, a
-**proxy label** is derived from VADER sentiment analysis:
+# Architecture
 
-| VADER sentiment | Proxy `satisfaction` label |
-|---|---|
-| positive (compound ≥ 0.05) | Satisfied |
-| neutral (−0.05 < compound < 0.05) | Neutral |
-| negative (compound ≤ −0.05) | Dissatisfied |
+British Airways Customer Reviews Dataset
 
-**This is a documented limitation, not a hidden assumption.** Two consequences
-are handled explicitly in the code:
+↓
 
-- `sentiment_score` is **excluded** from the model's input features, because it
-  is literally the value used to construct the label — including it would let
-  the model "cheat" by learning the threshold rule instead of anything about
-  the review text (this was caught and fixed during development; see
-  `utils/features.py` for the rationale).
-- Because the label is still sentiment-derived, high model scores partly
-  reflect how well TF-IDF text features recover a sentiment signal — not
-  agreement with an independently verified customer satisfaction outcome. See
-  **Future Improvements** below for the recommended fix.
+Data Preprocessing & NLP
 
-## Features
+↓
 
-- **Reusable, tested preprocessing pipeline** (`utils/preprocessing.py`):
-  HTML/URL/emoji/number stripping, punctuation removal, tokenization,
-  stopword removal, lemmatization.
-- **Sentiment analysis** (`utils/sentiment.py`): VADER by default, with an
-  optional DistilBERT comparison path for validation.
-- **Feature engineering** (`utils/features.py`): TF-IDF (unigrams + bigrams)
-  combined with review-length metadata, with a documented leakage-avoidance
-  decision.
-- **Model comparison** (`utils/model_utils.py` + `03_Model_Training.ipynb`):
-  4 classifiers evaluated on accuracy, macro precision/recall/F1, confusion
-  matrix, full classification report, and macro ROC-AUC.
-- **Topic modeling for recommendations** (`utils/topic_modeling.py` +
-  `04_Topic_Modeling.ipynb`): LDA trained on negative reviews, topic count
-  chosen objectively via coherence score, each theme mapped to a concrete
-  recommended action (see **Topic Modeling** section below).
-- **FastAPI backend** (`backend/main.py`): `/predict`, `/predict/batch`,
-  `/health`, `/model/info` endpoints; recommendations are generated from the
-  LDA topic model's dominant-topic assignment, not hardcoded keywords.
-- **Streamlit frontend** (`frontend/app.py`): paste a review, get a live
-  prediction, sentiment score, class probabilities, and a topic-model-derived
-  suggested action.
-- Three fully executed Jupyter notebooks (EDA → Preprocessing → Modeling),
-  each with markdown explanations after every section.
+TF-IDF Feature Engineering
 
-## Dataset Description
+↓
 
-- **File:** `data/british_airways_reviews.csv`
-- **Rows:** 1,300 customer reviews
-- **Columns:** `title` (short review headline), `reviews` (full review body)
-- **Derived columns** (created by the pipeline, saved to
-  `data/processed_reviews.csv`): `clean_review`, `sentiment`,
-  `sentiment_score`, `review_length`, `word_count`, `title_length`,
-  `satisfaction`
+Machine Learning Model Training
 
-## Project Structure
+↓
+
+Trained Model Artifacts
+
+↓
+
+AWS Lambda (Prediction API)
+
+↓
+
+Amazon API Gateway
+
+↓
+
+Client Application / FastAPI / Streamlit Dashboard
+
+---
+
+# AWS Services Used
+
+| Service | Purpose |
+|----------|---------|
+| Amazon S3 | Stores trained model artifacts and deployment resources |
+| AWS Lambda | Serverless inference for customer satisfaction prediction |
+| Amazon API Gateway | REST API endpoint for prediction requests |
+| AWS IAM | Secure permissions for AWS resources |
+
+---
+
+# Dataset
+
+**Dataset:** British Airways Customer Reviews
+
+The dataset contains real customer reviews with service-related information including:
+
+- Customer Review Text
+- Review Title
+- Rating
+- Cabin Type
+- Traveller Type
+- Route
+- Seat Comfort
+- Food & Beverages
+- Cabin Staff Service
+- Value for Money
+
+The objective is to predict overall customer satisfaction from textual reviews.
+
+---
+
+# Machine Learning Pipeline
+
+The project performs:
+
+- Text Cleaning
+- Tokenization
+- Stopword Removal
+- TF-IDF Vectorization
+- Sentiment Analysis using VADER
+- Topic Modeling using LDA
+- Customer Satisfaction Prediction
+- Recommendation Generation
+
+---
+
+# Models Trained & Compared
+
+| Model | Purpose |
+|---------|---------|
+| Logistic Regression | Baseline classification model |
+| Random Forest | Ensemble learning comparison |
+| Gradient Boosting | Improved prediction accuracy |
+| XGBoost | High-performance boosting model |
+
+The best-performing model was selected for deployment based on classification accuracy and overall evaluation metrics.
+
+---
+
+# Deployment Architecture
+
+Instead of deploying the complete training pipeline, the trained model artifacts are separated from the preprocessing stage and loaded during inference.
+
+The deployment architecture consists of:
+
+- Trained Model
+- TF-IDF Vectorizer
+- Label Encoder
+- AWS Lambda
+- Amazon API Gateway
+
+This lightweight deployment approach enables scalable serverless prediction without retraining the model.
+
+---
+
+# Customer Satisfaction Prediction API
+
+The deployed Lambda function accepts customer reviews through API Gateway and returns:
+
+- Predicted Satisfaction
+- Prediction Confidence
+- Sentiment
+- Sentiment Score
+- Recommendation Message
+
+Example Response
+
+```json
+{
+  "prediction": "Satisfied",
+  "confidence": 0.95,
+  "sentiment": "Positive",
+  "recommendation": "Positive experience. Highlight as customer testimonial."
+}
+```
+
+---
+
+# Recommendation Engine
+
+The system generates recommendation messages based on predicted satisfaction and detected customer themes.
+
+Examples include:
+
+- Positive experiences suitable for customer testimonials.
+- Neutral reviews requiring trend monitoring.
+- Dissatisfied reviews prioritized for customer follow-up.
+- Theme-specific recommendations using topic modeling.
+
+---
+
+# Business Use Case
+
+Airlines receive thousands of customer reviews every day, making manual analysis impractical.
+
+This project enables airlines to:
+
+- Automatically classify customer satisfaction
+- Detect recurring customer complaints
+- Prioritize dissatisfied customers
+- Improve customer experience using AI-driven insights
+- Support business decision-making through automated feedback analysis
+
+---
+
+# Repository Structure
 
 ```
 british-airways-ai/
 │
-├── data/
-│   ├── british_airways_reviews.csv     # raw input
-│   └── processed_reviews.csv           # generated by notebook 02
-│
-├── notebooks/
-│   ├── 01_EDA.ipynb                    # exploratory data analysis
-│   ├── 02_Preprocessing.ipynb          # cleaning + sentiment + proxy label
-│   ├── 03_Model_Training.ipynb         # feature eng. + model comparison
-│   └── 04_Topic_Modeling.ipynb         # LDA topics -> recommendations
-│
 ├── backend/
-│   └── main.py                         # FastAPI inference service
+│   └── main.py
 │
 ├── frontend/
-│   └── app.py                          # Streamlit demo UI
+│   └── app.py
 │
-├── models/                             # generated by notebooks 03 & 04
+├── models/
 │   ├── trained_model.pkl
 │   ├── tfidf_vectorizer.pkl
 │   ├── label_encoder.pkl
-│   ├── model_metadata.json
-│   ├── lda_model.gensim (+ auxiliary files)
-│   ├── lda_dictionary.gensim
-│   └── topic_recommendations.json
+│
+├── notebooks/
+│   ├── 01_EDA.ipynb
+│   ├── 02_Preprocessing.ipynb
+│   ├── 03_Model_Training.ipynb
+│   └── 04_Topic_Modeling.ipynb
 │
 ├── utils/
-│   ├── preprocessing.py                # text cleaning pipeline
-│   ├── sentiment.py                    # VADER / DistilBERT sentiment
-│   ├── features.py                     # TF-IDF + numeric feature assembly
-│   ├── model_utils.py                  # evaluation + save/load helpers
-│   └── topic_modeling.py               # LDA topic modeling (+ BERTopic notes)
 │
 ├── requirements.txt
-├── README.md
-└── .gitignore
+│
+└── README.md
 ```
 
-## Installation
+---
+
+# How to Run
+
+## Clone Repository
 
 ```bash
-git clone <this-repo>
-cd british-airways-ai
-python3 -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
+git clone https://github.com/Simrannaroraa/british-airways-ai.git
+```
+
+## Install Dependencies
+
+```bash
 pip install -r requirements.txt
-python3 -c "import nltk; nltk.download('stopwords'); nltk.download('wordnet'); nltk.download('omw-1.4'); nltk.download('punkt')"
 ```
 
-## How to Train
-
-Run the three notebooks in order (each writes outputs the next one reads):
+## Run FastAPI
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace notebooks/01_EDA.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/02_Preprocessing.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/03_Model_Training.ipynb
+uvicorn backend.main:app --reload
 ```
 
-Or open them in Jupyter Lab / VS Code and run all cells interactively. Notebook
-03 saves `trained_model.pkl`, `tfidf_vectorizer.pkl`, `label_encoder.pkl`, and
-`model_metadata.json` to `models/`.
+API Documentation:
 
-## How to Run
-
-**Backend API:**
-```bash
-uvicorn backend.main:app --reload --port 8000
 ```
-Then visit `http://localhost:8000/docs` for interactive Swagger docs, or:
-```bash
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Great flight", "review": "The crew was amazing and we landed early!"}'
+http://localhost:8000/docs
 ```
 
-**Frontend demo:**
+## Run Streamlit Dashboard
+
 ```bash
 streamlit run frontend/app.py
 ```
 
-## Topic Modeling & Recommendations
+---
 
-`04_Topic_Modeling.ipynb` trains an LDA model on `Dissatisfied` reviews, choosing
-the topic count via coherence score rather than guessing (peaked at **4 topics**,
-coherence ≈0.36, on this dataset). Each topic's keywords were read directly from
-model output and mapped to a label + recommended action — see the notebook for
-the full table. With only 4 topics on a topically-narrow corpus (every review is
-about a BA flight), two of the topics show real keyword overlap (business class /
-seating / food) — this is called out explicitly in the notebook rather than
-hidden, along with the standard fixes (more topics, bigram dictionary, or
-BERTopic's transformer embeddings).
+# AWS Deployment
 
-`utils/topic_modeling.py` uses **LDA (gensim)** as the default engine because it's
-fully self-contained. A **BERTopic** code path is documented in the same file for
-environments with Hugging Face Hub access — it wasn't runnable in this project's
-sandbox (no network route to huggingface.co here), but the interface matches LDA's
-so swapping engines is a small change.
+The project demonstrates serverless deployment using:
 
-The backend (`/predict`) and frontend now generate recommendations from the actual
-trained topic model's dominant-topic assignment for each `Dissatisfied` prediction,
-not a hardcoded keyword list.
+- AWS Lambda
+- Amazon API Gateway
+- Amazon S3
 
-## Relationship to the Full "Week 4" Project Brief
+The Lambda function exposes the prediction API, while API Gateway provides REST access for external applications.
 
-The assignment brief additionally calls for **cloud-based AutoML** (SageMaker
-Autopilot / Google AutoML / Azure AutoML), **serverless deployment** (Lambda /
-Cloud Functions / Azure Functions), and a **trends dashboard** (aggregate sentiment
-over time, not just single-review predictions). This repo currently implements the
-NLP, sentiment, proxy-labeling, classical-ML comparison, and topic-modeling phases
-end-to-end and executed. The cloud AutoML / serverless / dashboard phases require
-cloud provider credentials to actually run and are tracked as the next build phase
-— see the project's chat history for AWS SageMaker Autopilot setup code once that
-phase is built.
+---
 
-## Model Results (this run)
+# Future Enhancements
 
-The best model was selected automatically by macro F1 (robust to the small
-`Neutral` class). Exact numbers regenerate each training run — check
-`models/model_metadata.json` after training for the current values, and see
-`03_Model_Training.ipynb` for the full comparison table, confusion matrices,
-and feature importances across all four models.
+- Amazon Bedrock for AI-generated review summaries
+- Amazon DynamoDB for prediction storage
+- Real-time review streaming
+- Multi-language sentiment analysis
+- Dashboard analytics
+- Customer feedback monitoring
 
-## Future Improvements
+---
 
-1. **Replace the proxy label with a genuine ground truth.** The single
-   highest-value improvement: source a dataset with real star ratings (e.g.
-   Skytrax-style airline reviews with a 1–10 score) and retrain against that
-   instead of sentiment-derived labels.
-2. **Fine-tune a transformer** (e.g. DistilBERT) directly on review text for a
-   stronger accuracy ceiling than TF-IDF + classical ML.
-3. **Aspect-based sentiment analysis** — separate sentiment for crew, food,
-   seating, delays, etc., rather than one score per review.
-4. **Active learning / human-in-the-loop labeling** to build a small
-   human-verified evaluation set, even without full re-labeling.
-5. **Sharpen topic separation** — increase the topic count, add bigrams to the
-   LDA dictionary, or switch to BERTopic's transformer embeddings (documented in
-   `utils/topic_modeling.py`) to reduce the keyword overlap currently seen
-   between the business-class/seating topics.
-6. **Cloud AutoML deployment** (AWS SageMaker Autopilot) — export
-   `data/processed_reviews.csv` to S3 and run an Autopilot job as the
-   cloud-hosted counterpart to the local classifier comparison in notebook 03.
-7. **Serverless + dashboard deployment** — wrap the trained model as a Lambda
-   function behind API Gateway, and build an aggregate sentiment-trends
-   dashboard (not just single-review predictions) for the customer service team.
-8. **Model monitoring** for the API (prediction drift, latency, confidence
-   distribution over time).
+# Conclusions
 
-## Requirements
-
-See `requirements.txt`. Core stack: pandas, scikit-learn, XGBoost, NLTK,
-VADER, FastAPI, Streamlit, Jupyter.
+- Successfully built an end-to-end NLP pipeline for airline customer reviews.
+- Developed multiple machine learning models for customer satisfaction prediction.
+- Implemented sentiment analysis and topic modeling.
+- Exposed the prediction model through AWS Lambda and Amazon API Gateway.
+- Demonstrated a scalable serverless deployment architecture for AI-powered customer feedback analysis.

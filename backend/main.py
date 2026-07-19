@@ -247,3 +247,6 @@ def predict(request: ReviewRequest):
 @app.post("/predict/batch", response_model=List[PredictionResponse])
 def predict_batch(request: BatchReviewRequest):
     return [_predict_one(r.title, r.review) for r in request.reviews]
+from mangum import Mangum
+
+handler = Mangum(app)
