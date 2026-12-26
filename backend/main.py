@@ -37,7 +37,7 @@ from utils.preprocessing import clean_text
 from utils.sentiment import vader_sentiment
 from utils.features import NUMERIC_FEATURE_COLUMNS
 from utils.model_utils import load_artifacts
-from utils.topic_modeling import assign_dominant_topic
+from utils.topic_modeling import assign_dominant_topic, load_lda_artifacts
 
 MODELS_DIR = PROJECT_ROOT / "models"
 
@@ -89,11 +89,7 @@ def _load_model_artifacts() -> None:
     topics_path = MODELS_DIR / "topic_recommendations.json"
 
     if lda_path.exists() and dict_path.exists():
-        from gensim.models import LdaModel
-        from gensim import corpora
-
-        _lda_model = LdaModel.load(str(lda_path))
-        _lda_dictionary = corpora.Dictionary.load(str(dict_path))
+        _lda_model, _lda_dictionary = load_lda_artifacts(models_dir=MODELS_DIR)
 
     if topics_path.exists():
         _topic_recommendations = json.loads(topics_path.read_text())

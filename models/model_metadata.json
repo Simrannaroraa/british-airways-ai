@@ -1,0 +1,61 @@
+{
+  "best_model_name": "Logistic Regression",
+  "target_column": "satisfaction",
+  "classes": [
+    "Dissatisfied",
+    "Neutral",
+    "Satisfied"
+  ],
+  "numeric_feature_columns": [
+    "review_length",
+    "word_count",
+    "title_length"
+  ],
+  "tfidf_max_features": 5000,
+  "tfidf_ngram_range": [
+    1,
+    2
+  ],
+  "train_size": 1040,
+  "test_size": 260,
+  "total_reviews": 1300,
+  "test_accuracy": 0.8115384615384615,
+  "test_f1_macro": 0.5450767841011743,
+  "test_precision_macro": 0.5436415436415437,
+  "test_recall_macro": 0.5497365154937028,
+  "test_roc_auc_macro": 0.7687668378734829,
+  "all_models": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.8115384615384615,
+      "precision_macro": 0.5436415436415437,
+      "recall_macro": 0.5497365154937028,
+      "f1_macro": 0.5450767841011743,
+      "roc_auc_macro": 0.7687668378734829
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.7923076923076923,
+      "precision_macro": 0.5289102526061757,
+      "recall_macro": 0.5366131559136503,
+      "f1_macro": 0.5322270322270323,
+      "roc_auc_macro": 0.6565990538046069
+    },
+    {
+      "model": "XGBoost",
+      "accuracy": 0.7769230769230769,
+      "precision_macro": 0.5185800126502214,
+      "recall_macro": 0.5261551608374534,
+      "f1_macro": 0.5219595525431201,
+      "roc_auc_macro": 0.6844458285730659
+    },
+    {
+      "model": "Gradient Boosting",
+      "accuracy": 0.7653846153846153,
+      "precision_macro": 0.5219135036798147,
+      "recall_macro": 0.5184846080286475,
+      "f1_macro": 0.5189402076620122,
+      "roc_auc_macro": 0.7402380096957102
+    }
+  ]
+}

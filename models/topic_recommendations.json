@@ -1,0 +1,78 @@
+{
+  "0": {
+    "label": "Customer Service & Broken Promises",
+    "action": "Escalate to customer relations; audit cases where staff commitments ('told', 'would') were not honored.",
+    "top_keywords": [
+      "service",
+      "british",
+      "airway",
+      "customer",
+      "hour",
+      "would",
+      "airline",
+      "london",
+      "bag",
+      "day",
+      "get",
+      "told"
+    ]
+  },
+  "1": {
+    "label": "Flight Delays, Cancellations & Baggage",
+    "action": "Investigate on-time performance and baggage handling at Heathrow specifically; proactively notify affected passengers.",
+    "top_keywords": [
+      "hour",
+      "time",
+      "london",
+      "airport",
+      "day",
+      "delayed",
+      "staff",
+      "heathrow",
+      "luggage",
+      "cancelled",
+      "one",
+      "due"
+    ]
+  },
+  "2": {
+    "label": "Business Class Boarding & Onboard Experience",
+    "action": "Review boarding process and seat/food experience for business-class passengers.",
+    "top_keywords": [
+      "business",
+      "class",
+      "service",
+      "hour",
+      "seat",
+      "boarding",
+      "time",
+      "food",
+      "passenger",
+      "one",
+      "plane",
+      "london"
+    ]
+  },
+  "3": {
+    "label": "Cabin Crew, Seating & Food Service",
+    "action": "Share feedback with cabin crew training programs; review seating and catering quality.",
+    "top_keywords": [
+      "seat",
+      "class",
+      "service",
+      "london",
+      "food",
+      "airline",
+      "business",
+      "cabin",
+      "crew",
+      "time",
+      "one",
+      "hour"
+    ]
+  },
+  "default": {
+    "label": "General Complaint",
+    "action": "Review manually \u2014 no strong single theme detected by the topic model."
+  }
+}

@@ -18,18 +18,10 @@ ENV/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data (raw/processed data often excluded from git; keep folder via .gitkeep)
-data/*.csv
-!data/.gitkeep
-
-# Trained model artifacts (can be large / regenerable; excluded by default)
-models/*.pkl
-models/*.json
-!models/.gitkeep
-
 # Environment / secrets
 .env
 *.env
+.streamlit/secrets.toml
 
 # OS
 .DS_Store
@@ -38,9 +30,6 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
-
-# Streamlit
-.streamlit/
 
 # Logs
 *.log

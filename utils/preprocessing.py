@@ -24,12 +24,14 @@ from nltk.tokenize import word_tokenize
 
 # Ensure required NLTK corpora are available (no-op if already downloaded).
 for _pkg in ["stopwords", "wordnet", "omw-1.4", "punkt", "punkt_tab"]:
+    _subdir = "corpora" if _pkg not in ("punkt", "punkt_tab") else "tokenizers"
     try:
-        nltk.data.find(
-            f"corpora/{_pkg}" if _pkg not in ("punkt", "punkt_tab") else f"tokenizers/{_pkg}"
-        )
+        nltk.data.find(f"{_subdir}/{_pkg}")
     except LookupError:
-        nltk.download(_pkg, quiet=True)
+        try:
+            nltk.data.find(f"{_subdir}/{_pkg}.zip")
+        except LookupError:
+            nltk.download(_pkg, quiet=True)
 
 _STOPWORDS = set(stopwords.words("english"))
 _LEMMATIZER = WordNetLemmatizer()
